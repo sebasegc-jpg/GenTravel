@@ -1,1 +1,1 @@
-# Japon2.0
+# GenTravel
