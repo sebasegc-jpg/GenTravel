@@ -36,6 +36,8 @@ body {
     body:has(#calendario.active) { background-image: url('../itinerarioIzq.png'), url('../itinerarioDer.png'); }
     body:has(#transporte.active) { background-image: url('../mapaIzq.png'), url('../mapaDer.png'); }
     body:has(#gastos.active) { background-image: url('../gastosIzq.png'), url('../gastosDer.png'); }
+    /* [CAMBIO 33] Notas en dos mitades (N mayúscula: GitHub Pages distingue mayúsculas) */
+    body:has(#notas.active) { background-image: url('../NotaIzq.png'), url('../NotaDer.png'); }
 
     .tab-banner { display: none !important; }
     main { max-width: 1250px !important; padding: 0 1rem !important; }
@@ -74,6 +76,18 @@ main { max-width: 1400px; margin: 1rem auto; padding: 0 1rem; width: 100%; flex:
 .banner-itinerario { background-image: url('../itinerarioMovil.png'); }
 .banner-mapa { background-image: url('../mapaMovil.png'); }
 .banner-gastos { background-image: url('../gastosMovil.png'); }
+.banner-notas { background-image: url('../Nota.png'); } /* [CAMBIO 33] */
+
+/* [CAMBIO 32] Botones "🔗 Ver fuente" (links de referencia). Toman el color del tema elegido. */
+.ref-links { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; margin-top: 0.6rem; }
+.ref-btn {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    background: var(--card-bg); color: var(--primary);
+    border: 1.5px solid var(--primary); border-radius: 4px;
+    padding: 4px 10px; font-size: 0.8rem; font-weight: bold;
+    text-decoration: none; white-space: nowrap;
+}
+.ref-btn:hover { background: var(--primary); color: #ffffff; }
 
 .tab-inner-container {
     background-color: var(--card-bg);
@@ -183,7 +197,7 @@ summary.compact-summary::-webkit-details-marker { display: none; }
     /* Un poco más de espacio útil dentro de cada pestaña */
     .tab-inner-container { padding: 0.75rem; }
     /* [CAMBIO 20] Banner más bajo en celular, así el contenido aparece antes */
-    .    .tab-banner { height: auto; aspect-ratio: 3 / 1; margin-bottom: 0.75rem; }
+    .tab-banner { height: auto; aspect-ratio: 3 / 1; margin-bottom: 0.75rem; }
 
     /* Semanas: grilla de 2 por renglón, siempre dentro de la tarjeta */
     .schedule-controls > div { width: 100%; min-width: 0; }
@@ -216,6 +230,36 @@ summary.compact-summary::-webkit-details-marker { display: none; }
         line-height: 1.2;
     }
     .event-subtitle-line { font-size: 0.65rem; }
+}
+
+/* ===== [CAMBIO 34] ZOOM DE LA GRILLA (los botones solo aparecen en celular) ===== */
+.grid-zoom { display: none; }
+.grid-zoom .week-btn:disabled { opacity: 0.4; cursor: default; }
+.zoom-label { font-size: 0.8rem; font-weight: 600; min-width: 4.2rem; text-align: center; }
+
+@media (max-width: 768px) {
+    .grid-zoom { display: flex; align-items: center; gap: 0.4rem; }
+
+    /* Medio: 60px por día (se ven unos 4 días) */
+    .schedule-grid-container.zoom-medio .schedule-table { width: 476px; min-width: 476px; }
+    .schedule-grid-container.zoom-medio .schedule-table th:not(.time-col) { width: 60px; padding: 0.25rem; }
+    .zoom-medio .dd-year { display: none; }
+    .zoom-medio .day-date { font-size: 0.68rem; }
+    .zoom-medio .day-stay { font-size: 0.58rem; }
+    .zoom-medio .event-block { font-size: 0.62rem; padding: 0.15rem 0.2rem; }
+    .zoom-medio .event-subtitle-line { display: none; }
+
+    /* Semana: los 7 días entran en el ancho de la pantalla */
+    .schedule-grid-container.zoom-semana .schedule-table { width: 100%; min-width: 0; }
+    .schedule-grid-container.zoom-semana .schedule-table th:not(.time-col) { width: auto; padding: 0.15rem; }
+    .zoom-semana .time-col { width: 34px; font-size: 0.6rem; }
+    .zoom-semana .dd-year { display: none; }
+    .zoom-semana .dd-name, .zoom-semana .dd-num { display: block; }
+    .zoom-semana .day-date { font-size: 0.6rem; line-height: 1.2; }
+    .zoom-semana .day-stay { font-size: 0.5rem; padding: 0.1rem; }
+    .zoom-semana .event-block { font-size: 0.52rem; padding: 1px 2px; gap: 0; }
+    .zoom-semana .event-title-line { -webkit-line-clamp: 3; word-break: break-word; line-height: 1.15; }
+    .zoom-semana .event-subtitle-line { display: none; }
 }
 
 /* ===== [CAMBIO 21] TEMAS DE COLOR (se eligen con el 🎨 del encabezado) ===== */
@@ -270,6 +314,13 @@ html[data-theme="pixel"] .btn-add-event {
     box-shadow: 2px 2px 0 var(--ink);
 }
 html[data-theme="pixel"] .btn-add-event:hover { background: #d26f2c; }
+
+/* [CAMBIO 32] Botón de fuente en Pixel RPG */
+html[data-theme="pixel"] .ref-btn {
+    font-family: 'Pixelify Sans', 'Inter', sans-serif;
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+}
 
 html[data-theme="pixel"] .event-block {
     border-top: 2px solid var(--ink);

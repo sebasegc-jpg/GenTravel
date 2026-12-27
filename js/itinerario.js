@@ -80,6 +80,34 @@ function setWeek(weekNum) {
     scrollGridToFirstEvent(); // [CAMBIO 6]
 }
 
+// ===== [CAMBIO 34] ZOOM DE LA GRILLA (celular) =====
+// 0 = Normal (100px por día) · 1 = Medio (~4 días a la vista) · 2 = Semana (los 7 días entran en la pantalla)
+// Se recuerda en este navegador. En PC no cambia nada (ahí ya se ven los 7 días).
+const GRID_ZOOM_CLASSES = ['', 'zoom-medio', 'zoom-semana'];
+const GRID_ZOOM_LABELS = ['Normal', 'Medio', 'Semana'];
+let gridZoom = 0;
+try { gridZoom = Math.min(2, Math.max(0, parseInt(localStorage.getItem('gentravel_grid_zoom')) || 0)); } catch (e) {}
+
+function applyGridZoom() {
+    const container = document.querySelector('.schedule-grid-container');
+    if (!container) return;
+    container.classList.remove('zoom-medio', 'zoom-semana');
+    if (GRID_ZOOM_CLASSES[gridZoom]) container.classList.add(GRID_ZOOM_CLASSES[gridZoom]);
+    const label = document.getElementById('zoom-label');
+    if (label) label.innerText = GRID_ZOOM_LABELS[gridZoom];
+    const outBtn = document.getElementById('zoom-out-btn');
+    const inBtn = document.getElementById('zoom-in-btn');
+    if (outBtn) outBtn.disabled = gridZoom >= 2;
+    if (inBtn) inBtn.disabled = gridZoom <= 0;
+}
+
+// delta = +1 aleja (más días a la vista), -1 acerca
+function changeGridZoom(delta) {
+    gridZoom = Math.min(2, Math.max(0, gridZoom + delta));
+    try { localStorage.setItem('gentravel_grid_zoom', String(gridZoom)); } catch (e) {}
+    applyGridZoom();
+}
+
 // [CAMBIO 6] En celular, ubica la grilla en la hora del primer evento de la semana (o a las 8:00)
 function scrollGridToFirstEvent() {
     if (!window.matchMedia('(max-width: 768px)').matches) return;
@@ -231,7 +259,8 @@ function renderHeaderDays() {
     let html = `<th class="time-col">Hora</th>`;
     dates.forEach(d => {
         let dayIdx = (d.getDay() + 6) % 7;
-        let formattedDate = `${dayNames[dayIdx]} ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+        // [CAMBIO 34] En partes, para que el zoom pueda achicar la fecha (ocultar el año, etc.)
+        let formattedDate = `<span class="dd-name">${dayNames[dayIdx]}</span> <span class="dd-num">${d.getDate()}/${d.getMonth()+1}</span><span class="dd-year">/${d.getFullYear()}</span>`;
 
         let acc = accommodationsData.find(a => {
             let startObj = parseDateStr(a.start);
@@ -365,6 +394,7 @@ function buildGrid(events = []) {
     const tbody = document.getElementById('grid-body');
     if (!tbody) return;
     tbody.innerHTML = '';
+    applyGridZoom(); // [CAMBIO 34]
 
     const validEvents = events.filter(e => e.startHour !== null && e.startHour >= 0 && e.startHour <= 23);
     const pendingEvents = events.filter(e => e.startHour === null || e.startHour < 0 || e.startHour > 23);
@@ -449,6 +479,7 @@ function showModalByTitle(key) {
                     🗺️ Abrir ubicación en Google Maps
                 </a>
             </div>
+            ${buildRefButtonsHTML(acc.ref1, acc.ref2)} <!-- [CAMBIO 32] -->
             <div style="margin-top:15px; display:flex; justify-content:space-between; gap:0.5rem;">
                 <button onclick="editAccommodationModal('${safeKey}')" style="background:#0284c7; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-weight:bold;">
                     ✏️ Editar Alojamiento
@@ -495,6 +526,8 @@ function editAccommodationModal(key) {
     document.getElementById('ev-location').value = acc.direccion || '';
     document.getElementById('ev-cost').value = '';
     document.getElementById('ev-details').value = acc.detalles || ''; // se conservan los detalles del hotel
+    document.getElementById('ev-ref1').value = acc.ref1 || ''; // [CAMBIO 32]
+    document.getElementById('ev-ref2').value = acc.ref2 || '';
 
     toggleLocationFields();
     document.getElementById('addModal').style.display = 'flex';
@@ -598,6 +631,7 @@ function showModalByObject(key, date, startHour) {
         <hr style="margin: 0.8rem 0; border:0; border-top: 1px solid var(--border);">
         <p><b>Notas & Consejos:</b></p>
         <p>${ev.details || 'Sin detalles adicionales.'}</p>
+        ${buildRefButtonsHTML(ev.ref1, ev.ref2)} <!-- [CAMBIO 32] -->
 
         <div style="margin-top:15px; display:flex; justify-content:space-between; gap:0.5rem;">
             <button onclick="editEventModal()" style="background:#0284c7; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-weight:bold;">
@@ -654,6 +688,8 @@ function editEventModal() {
     document.getElementById('ev-cost').value = ev.cost || '';
     document.getElementById('ev-cost-currency').value = CURRENCIES.includes(ev.costCurrency) ? ev.costCurrency : (ev.cost ? 'ARS' : 'JPY'); // [CAMBIO 18]
     document.getElementById('ev-details').value = ev.details || '';
+    document.getElementById('ev-ref1').value = ev.ref1 || ''; // [CAMBIO 32]
+    document.getElementById('ev-ref2').value = ev.ref2 || '';
 
     toggleLocationFields();
     document.getElementById('addModal').style.display = 'flex';
@@ -673,6 +709,10 @@ async function saveEvent(e) {
 
     const oldTitle = document.getElementById('ev-old-title').value;
     const oldDate = document.getElementById('ev-old-date').value;
+
+    // [CAMBIO 32] Links de referencia: si alguno no empieza con http(s)://, avisa y no guarda
+    const refs = readRefInputs('ev-ref1', 'ev-ref2');
+    if (!refs) return;
 
     let targetSheet = "Itinerario";
     if (type === 'sleep') {
@@ -721,6 +761,8 @@ async function saveEvent(e) {
         Costo: document.getElementById('ev-cost').value,
         MonedaCosto: document.getElementById('ev-cost').value ? document.getElementById('ev-cost-currency').value : '', // [CAMBIO 18] solo si hay costo
         Detalles: document.getElementById('ev-details').value,
+        Referencia1: refs.ref1, // [CAMBIO 32] siempre se mandan, así editar no los borra
+        Referencia2: refs.ref2,
         oldTitle: oldTitle,
         oldDate: oldDate
     };
