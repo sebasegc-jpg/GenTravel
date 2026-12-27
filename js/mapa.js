@@ -63,15 +63,15 @@ function renderTimeline() {
 function initLeafletMap() {
     if (leafletMap) return;
 
-    // [CAMBIO 13] El mapa arranca mostrando Japón (antes: Buenos Aires)
-    leafletMap = L.map('leaflet-map').setView([36.2, 138.25], 6);
+    // [CAMBIO 37] Sin pines, el mapa arranca mostrando el mundo (antes: Japón)
+    leafletMap = L.map('leaflet-map').setView([20, 0], 2);
 
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 19,
         attribution: 'Tiles &copy; Esri'
     }).addTo(leafletMap);
 
-    // [CAMBIO 13] Ya no se dibujan subtes. La capa Shinkansen se prende con su botón.
+    // [CAMBIO 13] Ya no se dibujan subtes. [CAMBIO 37] El botón 🚄 Shinkansen se quitó en GenTravel (la capa queda apagada).
      renderMapMarkers();
     fitMapToMarkers(); // [CAMBIO 14] encuadra el mapa en los pines
     if (showShinkansen) drawShinkansen();
@@ -270,7 +270,7 @@ function toggleShinkansen(evt) {
 }
 
 // [CAMBIO 14] Encuadra el mapa para que entren todos los pines.
-// Si no hay pines, queda la vista de Japón. maxZoom evita acercarse demasiado si hay un solo pin.
+// Si no hay pines, queda la vista del mundo. maxZoom evita acercarse demasiado si hay un solo pin.
 function fitMapToMarkers() {
     if (!leafletMap || mapMarkers.length === 0) return;
     const bounds = L.featureGroup(mapMarkers).getBounds();

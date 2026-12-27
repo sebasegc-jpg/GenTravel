@@ -14,14 +14,14 @@
     <!-- Estilos de la web -->
     <!-- [CAMBIO 38] El "?v=" obliga al navegador a bajar la versión nueva de cada archivo.
          Cada vez que se cambia un archivo de css/ o js/, se sube este número en TODAS las líneas. -->
-    <link rel="stylesheet" href="css/styles.css?v=38">
+    <link rel="stylesheet" href="css/styles.css?v=39">
 </head>
 <body>
 
     <header>
         <div class="header-content">
              <div class="logo">
-              <i class="fa-solid fa-torii-gate"></i> <span id="trip-name">GenTravel</span> <i class="fa-solid fa-mountain-sun"></i>
+              <i class="fa-solid fa-plane-departure"></i> <span id="trip-name">GenTravel</span> <i class="fa-solid fa-mountain-sun"></i>
              <!-- [CAMBIO 19] Lápiz para cambiar el nombre del viaje -->
              <button onclick="editTripName()" title="Cambiar nombre del viaje" style="background:none; border:none; cursor:pointer; font-size:0.8rem; opacity:0.6; padding:0 0.2rem;">✏️</button>
                               <!-- [CAMBIO 21] Botón para elegir el tema de colores -->
@@ -115,8 +115,6 @@
                         <button class="filter-btn" onclick="filterMapMarkers('recom', event)">💡 Recomendaciones</button>
                         <!-- [CAMBIO 9] Prende/apaga las líneas de los trayectos -->
                                                <button class="filter-btn trip-toggle" onclick="toggleTripLines(event)">〰️ Trayectos</button>
-                        <!-- [CAMBIO 13] Prende/apaga la red Shinkansen -->
-                        <button class="filter-btn trip-toggle" onclick="toggleShinkansen(event)">🚄 Shinkansen</button>
                     </div>
                 </div>
 
@@ -206,7 +204,7 @@
                         </div>
                         <div class="form-group">
                             <label>Concepto / Detalle:</label>
-                            <input type="text" id="exp-concept" required placeholder="Ej: Templo Senso-ji / Ramen Ichiran / Paseo Shibuya">
+                            <input type="text" id="exp-concept" required placeholder="Ej: Museo / Almuerzo / Excursión">
                         </div>
 
                         <div style="display: flex; gap: 0.5rem;">
@@ -242,8 +240,8 @@
                         <div class="form-group">
                             <label>Categoría:</label>
                             <select id="exp-category">
-                                <option value="Entradas">Entradas / Templos / Tours / Shows</option>
-                                <option value="Transporte">Transporte / Trenes / Suica / Taxi</option>
+                                <option value="Entradas">Entradas / Museos / Tours / Shows</option>
+                                <option value="Transporte">Transporte / Trenes / Tarjeta de transporte / Taxi</option>
                                 <option value="Comida">Comida / Bebida / Konbini</option>
                                 <option value="Alojamiento">Alojamiento / Hotel</option>
                                 <option value="Compras">Compras / Manga / Ropa / Souvenirs</option>
@@ -396,7 +394,7 @@
 
                 <div class="form-group" id="booking-code-group">
                     <label>Código de Reserva / Entrada / Ticket (Opcional)</label>
-                    <input type="text" id="ev-booking-code" placeholder="Ej: Reserva JR #9283 / Asiento 12A">
+                    <input type="text" id="ev-booking-code" placeholder="Ej: Reserva #9283 / Asiento 12A">
                 </div>
 
                 <!-- SELECCIÓN DINÁMICA DE LUGAR PARA EVENTOS NORMALES -->
@@ -456,7 +454,7 @@
                 </div>
                 <div class="form-group">
                     <label>Detalles / Recomendaciones / Colectivos</label>
-                    <textarea id="ev-details" rows="3" placeholder="Ej: Abre 9:00. Tomar JR Yamanote hasta Ueno."></textarea>
+                    <textarea id="ev-details" rows="3" placeholder="Ej: Abre 9:00. Tomar el metro hasta el centro."></textarea>
                 </div>
                 <!-- [CAMBIO 32] Links de referencia (de dónde sacamos la info). No son el link de ubicación. -->
                 <div class="form-group">
@@ -483,7 +481,7 @@
                 <input type="hidden" id="rec-old-title" value=""><!-- [CAMBIO 10] título original al editar -->
                 <div class="form-group">
                     <label>Título / Nombre del Lugar:</label>
-                    <input type="text" id="rec-title" required placeholder="Ej: Ichiran Shibuya / TeamLab Planets">
+                    <input type="text" id="rec-title" required placeholder="Ej: Restaurante del puerto / Museo de arte">
                 </div>
                 <div class="form-group">
                     <label>Tipo:</label>
@@ -500,7 +498,7 @@
                 </div>
                 <div class="form-group">
                     <label>Ubicación / Dirección:</label>
-                    <input type="text" id="rec-location" placeholder="Ej: Shibuya / Asakusa">
+                    <input type="text" id="rec-location" placeholder="Ej: Centro / Casco antiguo">
                 </div>
                 <div class="form-group">
                     <label>Link Google Maps (Opcional):</label>
@@ -508,7 +506,7 @@
                 </div>
                 <div class="form-group">
                     <label>Detalles / Notas:</label>
-                    <textarea id="rec-details" rows="3" placeholder="Ej: Probar el ramen tonkotsu. Ir temprano."></textarea>
+                    <textarea id="rec-details" rows="3" placeholder="Ej: Probar el plato típico. Ir temprano."></textarea>
                 </div>
                 <!-- [CAMBIO 32] Links de referencia (de dónde sacamos la info). No son el link de Google Maps. -->
                 <div class="form-group">
@@ -534,11 +532,11 @@
             <form id="notaForm" onsubmit="saveNotaForm(event)">
                 <div class="form-group">
                     <label>Título:</label>
-                    <input type="text" id="nota-title" required placeholder="Ej: Frases útiles en japonés">
+                    <input type="text" id="nota-title" required placeholder="Ej: Frases útiles en el idioma local">
                 </div>
                 <div class="form-group">
                     <label>Texto:</label>
-                    <textarea id="nota-text" rows="6" placeholder="Ej: Arigatou = gracias. Sumimasen = perdón / disculpe."></textarea>
+                    <textarea id="nota-text" rows="6" placeholder="Ej: Horarios, enchufes, propinas…"></textarea>
                 </div>
                 <div class="form-group">
                     <label>Link de referencia 1 (opcional)</label>
@@ -557,15 +555,15 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <!-- Lógica de la web (el orden importa: config primero, app último) -->
-    <script src="js/config.js?v=38"></script>
-    <script src="js/utils.js?v=38"></script>
-    <script src="js/sheets.js?v=38"></script>
-    <script src="js/rutas.js?v=38"></script>
-    <script src="js/itinerario.js?v=38"></script>
-    <script src="js/recomendaciones.js?v=38"></script>
-    <script src="js/notas.js?v=38"></script><!-- [CAMBIO 33] -->
-    <script src="js/mapa.js?v=38"></script>
-    <script src="js/gastos.js?v=38"></script>
-    <script src="js/app.js?v=38"></script>
+    <script src="js/config.js?v=39"></script>
+    <script src="js/utils.js?v=39"></script>
+    <script src="js/sheets.js?v=39"></script>
+    <script src="js/rutas.js?v=39"></script>
+    <script src="js/itinerario.js?v=39"></script>
+    <script src="js/recomendaciones.js?v=39"></script>
+    <script src="js/notas.js?v=39"></script><!-- [CAMBIO 33] -->
+    <script src="js/mapa.js?v=39"></script>
+    <script src="js/gastos.js?v=39"></script>
+    <script src="js/app.js?v=39"></script>
 </body>
 </html>

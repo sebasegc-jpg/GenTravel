@@ -113,7 +113,7 @@ function applyTripConfig() {
     if (tripConfig.NombreViaje) {
         const el = document.getElementById('trip-name');
         if (el) el.innerText = tripConfig.NombreViaje;
-        document.title = `${tripConfig.NombreViaje} - Viaje a Japón`;
+        document.title = `${tripConfig.NombreViaje} - GenTravel`;
     }
     updateTravelerLabels();
 }
